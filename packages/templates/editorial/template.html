@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: {{BACKGROUND_COLOR}};
+      color: {{TEXT_COLOR}};
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 12mm;
+      page-break-after: always;
+      display: flex;
+      flex-direction: column;
+      gap: 10mm;
+      position: relative;
+    }
+
+    .page:last-child {
+      page-break-after: auto;
+    }
+
+    .product-section {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8mm;
+      padding: 8mm;
+      border-radius: 4mm;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .product-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: saturate(1.2);
+    }
+
+    .product-card {
+      position: relative;
+      z-index: 1;
+      background: {{CARD_BACKGROUND}};
+      padding: 8mm;
+      border-radius: 3mm;
+      width: 48%;
+      min-height: 100mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: 0 2mm 8mm rgba(0, 0, 0, 0.08);
+    }
+
+    .product-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 20pt;
+      font-weight: 600;
+      margin-bottom: 4mm;
+      line-height: 1.2;
+      color: {{TEXT_COLOR}};
+    }
+
+    .product-description {
+      font-size: 9pt;
+      line-height: 1.6;
+      margin-bottom: 4mm;
+      color: {{SECONDARY_COLOR}};
+      font-weight: 300;
+    }
+
+    .product-price {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 16pt;
+      font-weight: 700;
+      color: {{PRIMARY_COLOR}};
+      margin-bottom: 2mm;
+    }
+
+    .product-collection {
+      font-size: 8pt;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: {{ACCENT_COLOR}};
+      font-weight: 500;
+    }
+
+    .product-image-frame {
+      position: relative;
+      z-index: 1;
+      width: 44%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .product-image {
+      max-width: 100%;
+      max-height: 110mm;
+      object-fit: contain;
+      border-radius: 2mm;
+      box-shadow: 0 3mm 12mm rgba(0, 0, 0, 0.12);
+    }
+
+    .brand-header {
+      text-align: center;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 14pt;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4mm 0;
+      position: absolute;
+      top: 4mm;
+      left: 0;
+      right: 0;
+      z-index: 10;
+    }
+
+    .watermark {
+      position: fixed;
+      bottom: 3mm;
+      right: 5mm;
+      font-size: 7pt;
+      color: rgba(0, 0, 0, 0.25);
+      font-weight: 300;
+      letter-spacing: 0.05em;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  {{BRAND_HEADER}}
+  {{PAGES}}
+  {{WATERMARK}}
+</body>
+</html>

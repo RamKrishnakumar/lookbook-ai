@@ -1,0 +1,110 @@
+import {
+  pgTable,
+  text,
+  timestamp,
+  integer,
+  jsonb,
+  uuid,
+  varchar,
+  bigint,
+  boolean,
+  pgEnum,
+} from "drizzle-orm/pg-core";
+
+export const tierEnum = pgEnum("tier", [
+  "free",
+  "starter",
+  "pro",
+  "agency",
+]);
+
+export const jobStatusEnum = pgEnum("job_status", [
+  "pending",
+  "processing",
+  "optimizing-images",
+  "rendering",
+  "completed",
+  "failed",
+]);
+
+export const outputFormatEnum = pgEnum("output_format", [
+  "pdf",
+  "pptx",
+  "google-slides",
+]);
+
+export const users = pgTable("users", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  clerkId: varchar("clerk_id", { length: 255 }).notNull().unique(),
+  email: varchar("email", { length: 255 }).notNull(),
+  name: varchar("name", { length: 255 }),
+  tier: tierEnum("tier").notNull().default("free"),
+  generationsUsed: integer("generations_used").notNull().default(0),
+  generationsLimit: integer("generations_limit").notNull().default(3),
+  stripeCustomerId: varchar("stripe_customer_id", { length: 255 }),
+  stripeSubscriptionId: varchar("stripe_subscription_id", { length: 255 }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const projects = pgTable("projects", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  name: varchar("name", { length: 255 }).notNull(),
+  templateId: varchar("template_id", { length: 50 }).notNull().default("editorial"),
+  orientation: varchar("orientation", { length: 20 }).notNull().default("portrait"),
+  theme: jsonb("theme").notNull().default({}),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const products = pgTable("products", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  projectId: uuid("project_id")
+    .notNull()
+    .references(() => projects.id, { onDelete: "cascade" }),
+  name: varchar("name", { length: 500 }).notNull(),
+  price: integer("price").notNull(),
+  currency: varchar("currency", { length: 3 }).notNull().default("USD"),
+  description: text("description").notNull().default(""),
+  imageUrl: text("image_url").notNull(),
+  sku: varchar("sku", { length: 100 }),
+  category: varchar("category", { length: 255 }),
+  collection: varchar("collection", { length: 255 }),
+  metadata: jsonb("metadata").default({}),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const generations = pgTable("generations", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  projectId: uuid("project_id")
+    .notNull()
+    .references(() => projects.id, { onDelete: "cascade" }),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  format: outputFormatEnum("format").notNull(),
+  status: jobStatusEnum("status").notNull().default("pending"),
+  progress: integer("progress").notNull().default(0),
+  outputUrl: text("output_url"),
+  fileSize: bigint("file_size", { mode: "number" }),
+  pageCount: integer("page_count"),
+  watermark: boolean("watermark").notNull().default(true),
+  errorMessage: text("error_message"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at"),
+});
+
+export const templates = pgTable("templates", {
+  id: varchar("id", { length: 50 }).primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description").notNull(),
+  thumbnail: text("thumbnail"),
+  tierRequired: tierEnum("tier_required").notNull().default("free"),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

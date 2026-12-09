@@ -1,0 +1,24 @@
+FROM ghcr.io/puppeteer/puppeteer:latest
+
+WORKDIR /app
+
+COPY package.json package-lock.json* turbo.json ./
+COPY apps/worker/package.json apps/worker/
+COPY packages/types/package.json packages/types/
+COPY packages/generator/package.json packages/generator/
+COPY packages/templates/package.json packages/templates/
+COPY packages/db/package.json packages/db/
+
+RUN npm install --omit=dev
+
+COPY packages/types packages/types
+COPY packages/generator packages/generator
+COPY packages/templates packages/templates
+COPY packages/db packages/db
+COPY apps/worker apps/worker
+
+ENV NODE_ENV=production
+ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/google-chrome-stable
+
+CMD ["node", "--import", "tsx", "apps/worker/src/index.ts"]

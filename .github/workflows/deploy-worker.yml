@@ -1,0 +1,21 @@
+name: Deploy Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/worker/**"
+      - "packages/generator/**"
+      - "packages/templates/**"
+      - "infrastructure/docker/**"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -f infrastructure/docker/Dockerfile.worker -t lookbook-ai-worker .
+
+      # Push to container registry (Railway/Fly.io) — configure in secrets

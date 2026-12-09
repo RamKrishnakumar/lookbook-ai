@@ -1,0 +1,26 @@
+{
+  "name": "lookbook-ai",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "turbo build",
+    "dev": "turbo dev",
+    "lint": "turbo lint",
+    "type-check": "turbo type-check",
+    "clean": "turbo clean",
+    "db:generate": "turbo db:generate --filter=@lookbook-ai/db",
+    "db:migrate": "turbo db:migrate --filter=@lookbook-ai/db",
+    "db:push": "turbo db:push --filter=@lookbook-ai/db"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.0",
+    "typescript": "^5.7.0"
+  },
+  "packageManager": "npm@11.16.0",
+  "engines": {
+    "node": ">=20"
+  }
+}
