@@ -1,14 +1,15 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { LandingNav, LandingCta } from "@/components/landing-nav";
 import {
-  FileText,
   Globe,
   Upload,
   Palette,
   Zap,
+  FileText,
   Download,
   CheckCircle,
 } from "lucide-react";
@@ -106,7 +107,7 @@ export default function LandingPage() {
       <header className="border-b border-border">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <div className="flex items-center gap-2">
-            <FileText className="h-6 w-6" />
+            <Image src="/logo-icon.svg" alt="LookbookAI" width={28} height={28} />
             <span className="text-xl font-bold">LookbookAI</span>
           </div>
           <nav className="flex items-center gap-4">
