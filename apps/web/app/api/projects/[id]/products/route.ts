@@ -51,7 +51,7 @@ export async function POST(
       products.map((p: Record<string, unknown>, index: number) => ({
         projectId,
         name: String(p.name || ""),
-        price: typeof p.price === "number" ? p.price : Math.round(parseFloat(String(p.price || "0")) * 100),
+        price: typeof p.price === "number" ? p.price : Math.round(parseFloat(String(p.price || "0"))),
         currency: String(p.currency || "USD"),
         description: String(p.description || ""),
         imageUrl: String(p.imageUrl || ""),

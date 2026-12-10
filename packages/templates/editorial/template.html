@@ -41,6 +41,89 @@
       page-break-after: auto;
     }
 
+    /* Cover page */
+    .cover-page {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .cover-content {
+      text-align: center;
+      padding: 20mm;
+    }
+
+    .cover-brand {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 42pt;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 8mm;
+      line-height: 1.1;
+    }
+
+    .cover-divider {
+      width: 60mm;
+      height: 0.5mm;
+      margin: 6mm auto;
+    }
+
+    .cover-subtitle {
+      font-family: 'Inter', sans-serif;
+      font-size: 14pt;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 4mm;
+    }
+
+    .cover-year {
+      font-family: 'Inter', sans-serif;
+      font-size: 12pt;
+      font-weight: 300;
+      letter-spacing: 0.15em;
+    }
+
+    /* Closing page */
+    .closing-page {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .closing-content {
+      text-align: center;
+      padding: 20mm;
+    }
+
+    .closing-thanks {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 36pt;
+      font-weight: 600;
+      margin-bottom: 6mm;
+    }
+
+    .closing-brand {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 18pt;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      margin-bottom: 8mm;
+    }
+
+    .closing-contact {
+      font-size: 10pt;
+      line-height: 2;
+      font-weight: 300;
+    }
+
+    .closing-contact a {
+      text-decoration: none;
+    }
+
+    /* Product sections */
     .product-section {
       flex: 1;
       display: flex;
@@ -127,21 +210,6 @@
       box-shadow: 0 3mm 12mm rgba(0, 0, 0, 0.12);
     }
 
-    .brand-header {
-      text-align: center;
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 14pt;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      padding: 4mm 0;
-      position: absolute;
-      top: 4mm;
-      left: 0;
-      right: 0;
-      z-index: 10;
-    }
-
     .watermark {
       position: fixed;
       bottom: 3mm;
@@ -155,7 +223,6 @@
   </style>
 </head>
 <body>
-  {{BRAND_HEADER}}
   {{PAGES}}
   {{WATERMARK}}
 </body>

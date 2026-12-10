@@ -5,24 +5,49 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, FileText, Loader2 } from "lucide-react";
+import { Plus, FileText, Loader2, Globe } from "lucide-react";
 
 interface Project {
   id: string;
   name: string;
+  brandName: string | null;
   templateId: string;
+  orientation: string;
   createdAt: string;
-  updatedAt: string;
 }
+
+const CURRENCIES = [
+  { code: "USD", label: "$ USD" },
+  { code: "EUR", label: "€ EUR" },
+  { code: "GBP", label: "£ GBP" },
+  { code: "INR", label: "₹ INR" },
+  { code: "CAD", label: "C$ CAD" },
+  { code: "AUD", label: "A$ AUD" },
+  { code: "JPY", label: "¥ JPY" },
+];
 
 export default function DashboardPage() {
   const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
-  const [newName, setNewName] = useState("");
   const [creating, setCreating] = useState(false);
+
+  const [form, setForm] = useState({
+    name: "",
+    brandName: "",
+    websiteUrl: "",
+    catalogUrl: "",
+    contactEmail: "",
+    contactPhone: "",
+    currency: "USD",
+    orientation: "portrait",
+  });
+
+  const updateForm = (field: string, value: string) =>
+    setForm((prev) => ({ ...prev, [field]: value }));
 
   const loadProjects = useCallback(async () => {
     try {
@@ -41,18 +66,16 @@ export default function DashboardPage() {
   }, [loadProjects]);
 
   async function createProject() {
-    if (!newName.trim()) return;
+    if (!form.name.trim()) return;
     setCreating(true);
     try {
       const response = await fetch("/api/projects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: newName }),
+        body: JSON.stringify(form),
       });
       if (response.ok) {
         const project = await response.json();
-        setNewName("");
-        setShowCreate(false);
         router.push(`/project/${project.id}`);
       }
     } finally {
@@ -86,22 +109,100 @@ export default function DashboardPage() {
       {showCreate && (
         <Card>
           <CardHeader>
-            <CardTitle>Create Project</CardTitle>
+            <CardTitle>Create Lookbook Project</CardTitle>
             <CardDescription>
-              Give your lookbook project a name
+              Enter your brand details. These appear on the cover and closing pages.
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="flex gap-3">
-              <Input
-                placeholder="My Brand Lookbook"
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && createProject()}
-                autoFocus
-              />
-              <Button onClick={createProject} disabled={creating}>
-                {creating ? "Creating..." : "Create"}
+          <CardContent className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <Label>Lookbook Name *</Label>
+                <Input
+                  placeholder="Holiday Collection 2026"
+                  value={form.name}
+                  onChange={(e) => updateForm("name", e.target.value)}
+                  autoFocus
+                />
+              </div>
+              <div>
+                <Label>Brand Name</Label>
+                <Input
+                  placeholder="Your Brand"
+                  value={form.brandName}
+                  onChange={(e) => updateForm("brandName", e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <Label>Website URL</Label>
+                <Input
+                  placeholder="https://yourbrand.com"
+                  value={form.websiteUrl}
+                  onChange={(e) => updateForm("websiteUrl", e.target.value)}
+                />
+              </div>
+              <div>
+                <Label>Catalog / Product Page URL</Label>
+                <Input
+                  placeholder="https://yourbrand.com/collections/all"
+                  value={form.catalogUrl}
+                  onChange={(e) => updateForm("catalogUrl", e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <Label>Contact Email</Label>
+                <Input
+                  type="email"
+                  placeholder="hello@yourbrand.com"
+                  value={form.contactEmail}
+                  onChange={(e) => updateForm("contactEmail", e.target.value)}
+                />
+              </div>
+              <div>
+                <Label>Contact Phone</Label>
+                <Input
+                  placeholder="+1 234 567 8900"
+                  value={form.contactPhone}
+                  onChange={(e) => updateForm("contactPhone", e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <Label>Currency</Label>
+                <select
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
+                  value={form.currency}
+                  onChange={(e) => updateForm("currency", e.target.value)}
+                >
+                  {CURRENCIES.map((c) => (
+                    <option key={c.code} value={c.code}>{c.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <Label>Orientation</Label>
+                <select
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
+                  value={form.orientation}
+                  onChange={(e) => updateForm("orientation", e.target.value)}
+                >
+                  <option value="portrait">Portrait (A4)</option>
+                  <option value="landscape">Landscape (A4)</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex gap-3 pt-2">
+              <Button onClick={createProject} disabled={creating || !form.name.trim()}>
+                {creating ? "Creating..." : "Create Project"}
               </Button>
               <Button variant="outline" onClick={() => setShowCreate(false)}>
                 Cancel
@@ -134,9 +235,15 @@ export default function DashboardPage() {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-base">{project.name}</CardTitle>
-                  <Badge variant="secondary">{project.templateId}</Badge>
+                  <Badge variant="secondary">{project.orientation}</Badge>
                 </div>
                 <CardDescription>
+                  {project.brandName && (
+                    <span className="flex items-center gap-1">
+                      <Globe className="h-3 w-3" />
+                      {project.brandName}
+                    </span>
+                  )}
                   Created {new Date(project.createdAt).toLocaleDateString()}
                 </CardDescription>
               </CardHeader>

@@ -1,0 +1,32 @@
+{
+  "products": [
+    {
+      "name": "Classic Wool Blazer",
+      "price": 189,
+      "description": "Tailored Italian wool blazer with notch lapel. Fully lined with signature interior pocket.",
+      "imageUrl": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=800&fit=crop",
+      "collection": "Autumn Essentials"
+    },
+    {
+      "name": "Cashmere Turtleneck",
+      "price": 129,
+      "description": "100% Mongolian cashmere ribbed turtleneck. Available in 8 colorways.",
+      "imageUrl": "https://images.unsplash.com/photo-1434389677669-e08b4cda3a1d?w=600&h=800&fit=crop",
+      "collection": "Autumn Essentials"
+    },
+    {
+      "name": "Leather Crossbody Bag",
+      "price": 245,
+      "description": "Full-grain vegetable tanned leather. Adjustable strap with brass hardware.",
+      "imageUrl": "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&h=800&fit=crop",
+      "collection": "Accessories"
+    },
+    {
+      "name": "Silk Evening Dress",
+      "price": 320,
+      "description": "Floor-length mulberry silk gown with side slit. Hand-finished French seams.",
+      "imageUrl": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600&h=800&fit=crop",
+      "collection": "Evening Wear"
+    }
+  ]
+}

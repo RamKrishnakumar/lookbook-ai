@@ -53,6 +53,12 @@ export const projects = pgTable("projects", {
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
   name: varchar("name", { length: 255 }).notNull(),
+  brandName: varchar("brand_name", { length: 255 }),
+  websiteUrl: varchar("website_url", { length: 500 }),
+  catalogUrl: varchar("catalog_url", { length: 500 }),
+  contactEmail: varchar("contact_email", { length: 255 }),
+  contactPhone: varchar("contact_phone", { length: 50 }),
+  currency: varchar("currency", { length: 3 }).notNull().default("USD"),
   templateId: varchar("template_id", { length: 50 }).notNull().default("editorial"),
   orientation: varchar("orientation", { length: 20 }).notNull().default("portrait"),
   theme: jsonb("theme").notNull().default({}),

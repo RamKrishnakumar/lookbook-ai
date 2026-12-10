@@ -1,6 +1,6 @@
 import PptxGenJS from "pptxgenjs";
 import type { Product, ThemeColors, Orientation } from "@lookbook-ai/types";
-import type { OptimizedImage } from "./optimize.js";
+import type { OptimizedImage } from "./optimize";
 import { readFile } from "node:fs/promises";
 
 export interface PptxGenerationOptions {

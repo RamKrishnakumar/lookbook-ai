@@ -1,4 +1,4 @@
-import type { PlatformAdapter, ExtractedProduct } from "../extract.js";
+import type { PlatformAdapter, ExtractedProduct } from "../extract";
 
 export const shopifyAdapter: PlatformAdapter = {
   name: "shopify",

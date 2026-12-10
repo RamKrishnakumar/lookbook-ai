@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  const { projectId, templateId, format, orientation, theme, watermark } = body;
+  const { projectId, templateId, format, orientation, theme } = body;
 
   if (!projectId) {
     return NextResponse.json({ error: "projectId required" }, { status: 400 });
@@ -42,25 +42,25 @@ export async function POST(request: Request) {
       userId: user.id,
       format: format || "pdf",
       status: "pending",
-      watermark: user.tier === "free" ? true : (watermark ?? false),
+      watermark: user.tier === "free",
     })
     .returning();
 
-  await db
-    .update(schema.projects)
-    .set({
-      templateId: templateId || "editorial",
-      orientation: orientation || "portrait",
-      theme: theme || {},
-    })
-    .where(eq(schema.projects.id, projectId));
+  if (theme) {
+    await db
+      .update(schema.projects)
+      .set({
+        templateId: templateId || "editorial",
+        orientation: orientation || "portrait",
+        theme,
+      })
+      .where(eq(schema.projects.id, projectId));
+  }
 
-  // For MVP: generate inline instead of queuing to worker
-  // This runs synchronously — fine for <5 products
-  generateInline(generation.id, projectId, user.id, {
+  generateInline(generation.id, projectId, user.id, project, {
     templateId: templateId || "editorial",
     format: format || "pdf",
-    orientation: orientation || "portrait",
+    orientation: orientation || project.orientation || "portrait",
     theme,
     watermark: user.tier === "free",
   }).catch((err) => {
@@ -74,6 +74,13 @@ async function generateInline(
   generationId: string,
   projectId: string,
   userId: string,
+  project: {
+    brandName: string | null;
+    websiteUrl: string | null;
+    contactEmail: string | null;
+    contactPhone: string | null;
+    currency: string;
+  },
   opts: {
     templateId: string;
     format: string;
@@ -98,14 +105,14 @@ async function generateInline(
       throw new Error("No products in project");
     }
 
-    const { generatePdf, optimizeBatch } = await import("@lookbook-ai/generator");
+    const { generatePdf } = await import("@lookbook-ai/generator");
     const { loadTemplate } = await import("@lookbook-ai/templates");
 
     const products = dbProducts.map((p) => ({
       id: p.id,
       name: p.name,
       price: p.price,
-      currency: p.currency,
+      currency: p.currency || project.currency,
       description: p.description,
       imageUrl: p.imageUrl,
       sku: p.sku ?? undefined,
@@ -115,36 +122,27 @@ async function generateInline(
 
     await db
       .update(schema.generations)
-      .set({ status: "optimizing-images", progress: 20 })
-      .where(eq(schema.generations.id, generationId));
-
-    const { mkdtemp } = await import("node:fs/promises");
-    const { tmpdir } = await import("node:os");
-    const path = await import("node:path");
-    const imageDir = await mkdtemp(path.join(tmpdir(), "lookbook-images-"));
-
-    const images = await optimizeBatch(
-      products.map((p) => ({ id: p.id, source: p.imageUrl })),
-      imageDir,
-    );
-
-    await db
-      .update(schema.generations)
-      .set({ status: "rendering", progress: 60 })
+      .set({ status: "rendering", progress: 50 })
       .where(eq(schema.generations.id, generationId));
 
     const templateHtml = await loadTemplate(opts.templateId);
 
     const result = await generatePdf({
       products,
-      images,
       theme: opts.theme as unknown as import("@lookbook-ai/types").ThemeColors,
       orientation: opts.orientation as "portrait" | "landscape",
       templateHtml,
       watermark: opts.watermark,
+      brand: project.brandName
+        ? {
+            name: project.brandName,
+            websiteUrl: project.websiteUrl ?? undefined,
+            contactEmail: project.contactEmail ?? undefined,
+            contactPhone: project.contactPhone ?? undefined,
+          }
+        : undefined,
     });
 
-    // For MVP, store as base64 data URL (no R2 upload yet)
     const outputUrl = `data:application/pdf;base64,${result.buffer.toString("base64")}`;
 
     await db
@@ -171,6 +169,7 @@ async function generateInline(
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
+    console.error(`[generate] error:`, err);
     await db
       .update(schema.generations)
       .set({ status: "failed", errorMessage: message })

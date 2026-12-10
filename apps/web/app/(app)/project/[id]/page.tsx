@@ -49,7 +49,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
             setProducts(
               data.products.map((p: Record<string, unknown>) => ({
                 name: String(p.name || ""),
-                price: String(Number(p.price || 0) / 100),
+                price: String(Number(p.price || 0)),
                 description: String(p.description || ""),
                 imageUrl: String(p.imageUrl || p.image_url || ""),
                 collection: String(p.collection || ""),

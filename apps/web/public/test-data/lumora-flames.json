@@ -1,0 +1,39 @@
+{
+  "products": [
+    {
+      "name": "Noel Velours Crimson Green",
+      "price": 349,
+      "description": "Cedarwood & Clove, Vanilla Bean Cashmere & Sandalwood, Cinnamon Bark & Roasted Hazelnut",
+      "imageUrl": "https://lumora-flames-official.github.io/home/assets/noel-velours-crimson-green-DjLc3fJG.webp",
+      "collection": "Traditional & Festive | Exclusive Seasonal Releases"
+    },
+    {
+      "name": "Winterberry Snowglobe",
+      "price": 399,
+      "description": "Spiced Cranberry & Orange Peel, Vanilla Bean Cashmere & Sandalwood, Cinnamon Bark & Roasted Hazelnut",
+      "imageUrl": "https://lumora-flames-official.github.io/home/assets/winterberry-snowglobe-DdmUEPeG.webp",
+      "collection": "Traditional & Festive | Exclusive Seasonal Releases"
+    },
+    {
+      "name": "Midnight Orchid Noir",
+      "price": 449,
+      "description": "Black Orchid & Dark Plum, Smoky Vanilla & Musk, Aged Sandalwood & Amber",
+      "imageUrl": "https://lumora-flames-official.github.io/home/assets/midnight-orchid-noir-CsxU78Qn.webp",
+      "collection": "Luxe Noir | Premium Collection"
+    },
+    {
+      "name": "Golden Hour Saffron",
+      "price": 499,
+      "description": "Saffron & Honey, Warm Amber & Tonka Bean, Golden Vanilla & Caramel",
+      "imageUrl": "https://lumora-flames-official.github.io/home/assets/golden-hour-saffron-BQvC7Zp_.webp",
+      "collection": "Luxe Noir | Premium Collection"
+    },
+    {
+      "name": "Frosted Pine Lodge",
+      "price": 349,
+      "description": "Fresh Pine Needles & Eucalyptus, Birchwood & Moss, Frosted Mint & Cool Cedar",
+      "imageUrl": "https://lumora-flames-official.github.io/home/assets/frosted-pine-lodge-BeUoFJ-J.webp",
+      "collection": "Winter Escape | Seasonal Collection"
+    }
+  ]
+}

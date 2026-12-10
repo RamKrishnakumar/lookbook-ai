@@ -1,3 +1,3 @@
-export { extractFromJsonLd, normalizeProduct } from "./extract.js";
-export type { ExtractedProduct, PlatformAdapter } from "./extract.js";
-export { shopifyAdapter } from "./platforms/shopify.js";
+export { extractFromJsonLd, normalizeProduct } from "./extract";
+export type { ExtractedProduct, PlatformAdapter } from "./extract";
+export { shopifyAdapter } from "./platforms/shopify";

@@ -1,4 +1,4 @@
-import type { SubscriptionTier } from "./catalog.js";
+import type { SubscriptionTier } from "./catalog";
 
 export interface User {
   id: string;
