@@ -28,12 +28,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Project not found" }, { status: 404 });
   }
 
-  if (user.generationsUsed >= user.generationsLimit) {
-    return NextResponse.json(
-      { error: "Generation limit reached for this month" },
-      { status: 403 },
-    );
-  }
+  // Generation is unlimited — limit applies to downloads (future endpoint)
 
   const [generation] = await db
     .insert(schema.generations)
@@ -157,16 +152,7 @@ async function generateInline(
       })
       .where(eq(schema.generations.id, generationId));
 
-    const [currentUser] = await db
-      .select()
-      .from(schema.users)
-      .where(eq(schema.users.id, userId));
-    if (currentUser) {
-      await db
-        .update(schema.users)
-        .set({ generationsUsed: currentUser.generationsUsed + 1 })
-        .where(eq(schema.users.id, userId));
-    }
+    // Download count tracked separately (future download endpoint)
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
     console.error(`[generate] error:`, err);

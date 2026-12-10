@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Upload, Palette, FileDown, Loader2, Plus, Trash2, ArrowLeft } from "lucide-react";
+import { Upload, Palette, FileDown, Loader2, Plus, Trash2, ArrowLeft, Eye } from "lucide-react";
 import { THEME_PRESETS } from "@lookbook-ai/types";
 import Link from "next/link";
 
@@ -396,8 +396,8 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <FileDown className="h-5 w-5" />
-                Generate
+                <Eye className="h-5 w-5" />
+                Generate & Preview
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -439,6 +439,33 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
           </Card>
         </div>
       </div>
+
+      {status === "completed" && downloadUrl && (
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="flex items-center gap-2">
+                <Eye className="h-5 w-5" />
+                Preview
+              </CardTitle>
+              <a href={downloadUrl} download="lookbook.pdf">
+                <Button variant="outline" size="sm">
+                  <FileDown className="mr-2 h-4 w-4" />
+                  Download
+                </Button>
+              </a>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <iframe
+              src={downloadUrl}
+              className="w-full rounded-lg border"
+              style={{ height: "600px" }}
+              title="Lookbook Preview"
+            />
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <style>
     * {
       margin: 0;
@@ -26,27 +26,23 @@
       print-color-adjust: exact;
     }
 
+    /* ---- Page shell ---- */
     .page {
       width: {{PAGE_WIDTH}};
       min-height: {{PAGE_HEIGHT}};
-      padding: 12mm;
-      page-break-after: always;
-      display: flex;
-      flex-direction: column;
-      gap: 10mm;
       position: relative;
+      overflow: hidden;
     }
 
-    .page:last-child {
-      page-break-after: avoid !important;
+    .page + .page {
+      page-break-before: always;
     }
 
-    /* Cover page */
+    /* ---- Cover ---- */
     .cover-page {
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0;
     }
 
     .cover-content {
@@ -56,41 +52,40 @@
 
     .cover-brand {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: 42pt;
+      font-size: 48pt;
       font-weight: 700;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       margin-bottom: 8mm;
       line-height: 1.1;
     }
 
     .cover-divider {
-      width: 60mm;
+      width: 50mm;
       height: 0.5mm;
-      margin: 6mm auto;
+      margin: 8mm auto;
     }
 
     .cover-subtitle {
       font-family: 'Inter', sans-serif;
-      font-size: 14pt;
-      font-weight: 300;
-      letter-spacing: 0.2em;
+      font-size: 11pt;
+      font-weight: 400;
+      letter-spacing: 0.25em;
       text-transform: uppercase;
       margin-bottom: 4mm;
     }
 
     .cover-year {
       font-family: 'Inter', sans-serif;
-      font-size: 12pt;
+      font-size: 11pt;
       font-weight: 300;
       letter-spacing: 0.15em;
     }
 
-    /* Closing page */
+    /* ---- Closing ---- */
     .closing-page {
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0;
     }
 
     .closing-content {
@@ -100,22 +95,23 @@
 
     .closing-thanks {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: 36pt;
+      font-size: 40pt;
       font-weight: 600;
       margin-bottom: 6mm;
     }
 
     .closing-brand {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: 18pt;
+      font-size: 16pt;
       font-weight: 600;
-      letter-spacing: 0.1em;
-      margin-bottom: 8mm;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 10mm;
     }
 
     .closing-contact {
       font-size: 10pt;
-      line-height: 2;
+      line-height: 2.2;
       font-weight: 300;
     }
 
@@ -123,129 +119,215 @@
       text-decoration: none;
     }
 
-    /* Product sections */
-    .product-section {
-      flex: 1;
+    /* ---- Product page ---- */
+    .product-page {
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+    }
+
+    /* Header bar */
+    .page-header {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 8mm;
-      padding: 8mm;
-      border-radius: 4mm;
-      background-size: cover;
-      background-position: center;
+      justify-content: space-between;
+      padding: 6mm 8mm;
+      border-bottom: 0.3mm solid rgba(128, 128, 128, 0.2);
+      flex-shrink: 0;
+    }
+
+    .page-header-brand {
+      font-family: 'Inter', sans-serif;
+      font-size: 8pt;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .page-header-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 7pt;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0.6;
+    }
+
+    /* Main content area */
+    .product-body {
+      flex: 1;
+      display: flex;
       position: relative;
       overflow: hidden;
     }
 
-    .product-section::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.05);
-    }
-
-    .product-card {
-      position: relative;
-      z-index: 1;
-      background: {{CARD_BACKGROUND}};
-      padding: 8mm;
-      border-radius: 4mm;
+    /* Info panel (left) */
+    .product-info {
       width: 48%;
-      min-height: 100mm;
+      padding: 10mm 10mm 8mm 10mm;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      box-shadow: 0 2mm 8mm rgba(0, 0, 0, 0.08);
+      position: relative;
+      z-index: 2;
+      background: {{CARD_BACKGROUND}};
     }
 
-    .product-card.glass {
+    .product-info.glass {
       background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      box-shadow: 0 4mm 16mm rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.4);
       overflow: hidden;
     }
 
     .glass-bg {
       position: absolute;
-      inset: -20px;
+      inset: -30px;
       background-size: cover;
       background-position: center;
-      filter: blur(20px) saturate(1.4) brightness(0.7);
-      z-index: -1;
+      filter: blur(24px) saturate(1.4) brightness(0.65);
+      z-index: 0;
     }
 
     .glass-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(255, 255, 255, 0.15);
-      z-index: -1;
+      background: rgba(255, 255, 255, 0.12);
+      z-index: 1;
+    }
+
+    .info-inner {
+      position: relative;
+      z-index: 3;
+    }
+
+    .product-collection {
+      font-family: 'Inter', sans-serif;
+      font-size: 7pt;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 6mm;
+      opacity: 0.7;
+    }
+
+    .product-number {
+      font-family: 'Inter', sans-serif;
+      font-size: 8pt;
+      font-weight: 300;
+      font-style: italic;
+      opacity: 0.4;
+      position: absolute;
+      top: 0;
+      right: 0;
     }
 
     .product-name {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: 20pt;
-      font-weight: 600;
+      font-size: 32pt;
+      font-weight: 700;
+      line-height: 1.1;
       margin-bottom: 4mm;
-      line-height: 1.2;
-      color: {{TEXT_COLOR}};
-      position: relative;
-      z-index: 2;
+    }
+
+    .product-tagline {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 12pt;
+      font-weight: 400;
+      font-style: italic;
+      opacity: 0.6;
+      margin-bottom: 8mm;
+    }
+
+    .product-divider {
+      width: 30mm;
+      height: 0.3mm;
+      background: rgba(128, 128, 128, 0.3);
+      margin-bottom: 6mm;
     }
 
     .product-description {
       font-size: 9pt;
-      line-height: 1.6;
-      margin-bottom: 4mm;
-      color: {{SECONDARY_COLOR}};
+      line-height: 1.7;
       font-weight: 300;
-      position: relative;
-      z-index: 2;
+      margin-bottom: 10mm;
+      max-width: 90%;
+    }
+
+    .product-price-row {
+      margin-top: auto;
+    }
+
+    .product-price-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 7pt;
+      font-weight: 400;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.5;
+      margin-bottom: 1mm;
     }
 
     .product-price {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: 16pt;
+      font-size: 28pt;
       font-weight: 700;
-      color: {{PRIMARY_COLOR}};
-      margin-bottom: 2mm;
-      position: relative;
-      z-index: 2;
+      line-height: 1;
     }
 
-    .product-collection {
-      font-size: 8pt;
-      text-transform: uppercase;
-      letter-spacing: 0.15em;
-      color: {{ACCENT_COLOR}};
-      font-weight: 500;
+    /* Image panel (right) */
+    .product-image-panel {
+      width: 52%;
       position: relative;
-      z-index: 2;
+      overflow: hidden;
     }
 
-    .product-image-frame {
-      position: relative;
+    .product-image-panel img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 3mm 0 0 3mm;
+    }
+
+    /* Shadow edge between info and image */
+    .product-image-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 20mm;
+      background: linear-gradient(to right, rgba(0,0,0,0.08), transparent);
       z-index: 1;
-      width: 44%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      pointer-events: none;
     }
 
-    .product-image {
-      max-width: 100%;
-      max-height: 110mm;
-      object-fit: contain;
-      border-radius: 2mm;
-      box-shadow: 0 3mm 12mm rgba(0, 0, 0, 0.12);
+    .product-image-badge {
+      position: absolute;
+      top: 6mm;
+      left: 6mm;
+      padding: 2mm 4mm;
+      background: rgba(255,255,255,0.15);
+      border: 0.3mm solid rgba(255,255,255,0.25);
+      border-radius: 1.5mm;
+      z-index: 2;
     }
 
+    .product-image-badge span {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 9pt;
+      font-weight: 600;
+      font-style: italic;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+
+    /* Watermark */
     .watermark {
       position: fixed;
       bottom: 3mm;
       right: 5mm;
-      font-size: 7pt;
-      color: rgba(0, 0, 0, 0.25);
+      font-size: 6.5pt;
+      color: rgba(128, 128, 128, 0.3);
       font-weight: 300;
       letter-spacing: 0.05em;
       z-index: 100;

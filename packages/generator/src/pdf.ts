@@ -42,7 +42,6 @@ export async function generatePdf(
 
     await page.setContent(html, { waitUntil: "domcontentloaded" });
 
-    // Wait for all images to load (with 10s timeout per image)
     await page.evaluate(`
       Promise.all(
         Array.from(document.querySelectorAll("img")).map(function(img) {
@@ -72,7 +71,7 @@ export async function generatePdf(
 
     return {
       buffer: Buffer.from(pdfBuffer),
-      pageCount: pageCount || Math.ceil(products.length / 2) + 2,
+      pageCount: pageCount || products.length + 2,
     };
   } finally {
     await browser.close();
@@ -93,6 +92,14 @@ function formatPrice(price: number, currency: string): string {
   return `${symbol}${price.toLocaleString("en-US", { minimumFractionDigits: price % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })}`;
 }
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 function buildFullHtml(
   products: Product[],
   images: Map<string, OptimizedImage> | undefined,
@@ -106,13 +113,15 @@ function buildFullHtml(
   const pageWidth = isLandscape ? "297mm" : "210mm";
   const pageHeight = isLandscape ? "210mm" : "297mm";
   const pages: string[] = [];
+  const isGlass = theme.cardBackground === "glass";
+  const brandName = brand?.name || "";
 
   // Cover page
-  if (brand?.name) {
+  if (brandName) {
     pages.push(`
     <div class="page cover-page" style="background: ${theme.background};">
       <div class="cover-content">
-        <h1 class="cover-brand" style="color: ${theme.primary};">${brand.name}</h1>
+        <h1 class="cover-brand" style="color: ${theme.primary};">${escapeHtml(brandName)}</h1>
         <div class="cover-divider" style="background: ${theme.accent};"></div>
         <p class="cover-subtitle" style="color: ${theme.secondary};">Product Lookbook</p>
         <p class="cover-year" style="color: ${theme.accent};">${new Date().getFullYear()}</p>
@@ -120,58 +129,79 @@ function buildFullHtml(
     </div>`);
   }
 
-  // Product pages (2 per page)
-  for (let i = 0; i < products.length; i += 2) {
-    const pageProducts = products.slice(i, i + 2);
-    const pageHtml = pageProducts
-      .map((product) => {
-        const optimized = images?.get(product.id);
-        const cardImage = optimized
-          ? `file://${optimized.cardImagePath}`
-          : product.imageUrl;
-        const bgImage = optimized
-          ? `file://${optimized.backgroundImagePath}`
-          : product.imageUrl;
+  // One product per page
+  products.forEach((product, index) => {
+    const optimized = images?.get(product.id);
+    const cardImage = optimized
+      ? `file://${optimized.cardImagePath}`
+      : product.imageUrl;
+    const bgImage = optimized
+      ? `file://${optimized.backgroundImagePath}`
+      : product.imageUrl;
 
-        const isGlass = theme.cardBackground === "glass";
-        const cardClass = isGlass ? "product-card glass" : "product-card";
-        const cardStyle = isGlass ? "" : `background-color: ${theme.cardBackground};`;
-        const glassBg = isGlass
-          ? `<div class="glass-bg" style="background-image: url('${bgImage}');"></div><div class="glass-overlay"></div>`
-          : "";
+    const infoClass = isGlass ? "product-info glass" : "product-info";
+    const infoStyle = isGlass ? "" : `background-color: ${theme.cardBackground};`;
 
-        return `
-        <div class="product-section" style="background-image: url('${bgImage}');">
-          <div class="${cardClass}" style="${cardStyle}">
-            ${glassBg}
-            <h2 class="product-name" style="color: ${theme.text};">${product.name}</h2>
-            <p class="product-description" style="color: ${theme.secondary};">${product.description}</p>
-            <p class="product-price" style="color: ${theme.primary};">${formatPrice(product.price, product.currency)}</p>
-            ${product.collection ? `<p class="product-collection" style="color: ${theme.accent};">${product.collection}</p>` : ""}
+    const glassBgHtml = isGlass
+      ? `<div class="glass-bg" style="background-image: url('${bgImage}');"></div><div class="glass-overlay"></div>`
+      : "";
+
+    const collectionHtml = product.collection
+      ? `<p class="product-collection" style="color: ${theme.accent};">${escapeHtml(product.collection)}</p>`
+      : "";
+
+    const headerHtml = brandName
+      ? `<div class="page-header" style="background: ${theme.background};">
+          <span class="page-header-brand" style="color: ${theme.text};">${escapeHtml(brandName)}</span>
+          <span class="page-header-label" style="color: ${theme.text};">Collection</span>
+        </div>`
+      : "";
+
+    const badgeHtml = product.collection
+      ? `<div class="product-image-badge"><span>${escapeHtml(product.collection.split("|")[0].trim())}</span></div>`
+      : "";
+
+    const pageNum = String(index + 1).padStart(2, "0");
+
+    pages.push(`
+    <div class="page product-page" style="background: ${theme.background};">
+      ${headerHtml}
+      <div class="product-body">
+        <div class="${infoClass}" style="${infoStyle}">
+          ${glassBgHtml}
+          <div class="info-inner">
+            <span class="product-number" style="color: ${theme.text};">${pageNum}</span>
+            ${collectionHtml}
+            <h2 class="product-name" style="color: ${theme.text};">${escapeHtml(product.name)}</h2>
+            <div class="product-divider"></div>
+            <p class="product-description" style="color: ${theme.secondary};">${escapeHtml(product.description)}</p>
+            <div class="product-price-row">
+              <p class="product-price-label" style="color: ${theme.secondary};">Price</p>
+              <p class="product-price" style="color: ${theme.primary};">${formatPrice(product.price, product.currency)}</p>
+            </div>
           </div>
-          <div class="product-image-frame">
-            <img src="${cardImage}" alt="${product.name}" class="product-image" />
-          </div>
-        </div>`;
-      })
-      .join("\n");
-
-    pages.push(`<div class="page">${pageHtml}</div>`);
-  }
+        </div>
+        <div class="product-image-panel">
+          ${badgeHtml}
+          <img src="${cardImage}" alt="${escapeHtml(product.name)}" />
+        </div>
+      </div>
+    </div>`);
+  });
 
   // Closing page
-  if (brand?.name) {
+  if (brandName) {
     const contactLines: string[] = [];
-    if (brand.websiteUrl) contactLines.push(`<a href="${brand.websiteUrl}" style="color: ${theme.accent};">${brand.websiteUrl}</a>`);
-    if (brand.contactEmail) contactLines.push(`<span style="color: ${theme.secondary};">${brand.contactEmail}</span>`);
-    if (brand.contactPhone) contactLines.push(`<span style="color: ${theme.secondary};">${brand.contactPhone}</span>`);
+    if (brand?.websiteUrl) contactLines.push(`<a href="${brand.websiteUrl}" style="color: ${theme.accent};">${brand.websiteUrl}</a>`);
+    if (brand?.contactEmail) contactLines.push(`<span style="color: ${theme.secondary};">${brand.contactEmail}</span>`);
+    if (brand?.contactPhone) contactLines.push(`<span style="color: ${theme.secondary};">${brand.contactPhone}</span>`);
 
     pages.push(`
     <div class="page closing-page" style="background: ${theme.background};">
       <div class="closing-content">
         <p class="closing-thanks" style="color: ${theme.primary};">Thank You</p>
         <div class="cover-divider" style="background: ${theme.accent};"></div>
-        <h2 class="closing-brand" style="color: ${theme.text};">${brand.name}</h2>
+        <h2 class="closing-brand" style="color: ${theme.text};">${escapeHtml(brandName)}</h2>
         ${contactLines.length > 0 ? `<div class="closing-contact">${contactLines.join("<br/>")}</div>` : ""}
       </div>
     </div>`);
@@ -184,7 +214,6 @@ function buildFullHtml(
   return templateHtml
     .replace("{{PAGES}}", pages.join("\n"))
     .replace("{{WATERMARK}}", watermarkHtml)
-    .replace("{{BRAND_HEADER}}", "")
     .replace("{{ORIENTATION}}", orientation)
     .replace("{{PAGE_WIDTH}}", pageWidth)
     .replace("{{PAGE_HEIGHT}}", pageHeight)
