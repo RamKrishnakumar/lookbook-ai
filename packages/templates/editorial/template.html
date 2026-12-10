@@ -14,7 +14,7 @@
     }
 
     @page {
-      size: A4 portrait;
+      size: A4 {{ORIENTATION}};
       margin: 0;
     }
 
@@ -27,8 +27,8 @@
     }
 
     .page {
-      width: 210mm;
-      min-height: 297mm;
+      width: {{PAGE_WIDTH}};
+      min-height: {{PAGE_HEIGHT}};
       padding: 12mm;
       page-break-after: always;
       display: flex;

@@ -30,7 +30,7 @@ export async function generatePdf(
   const { products, images, theme, orientation, templateHtml, watermark, brand } =
     options;
 
-  const html = buildFullHtml(products, images, theme, templateHtml, watermark, brand);
+  const html = buildFullHtml(products, images, theme, orientation, templateHtml, watermark, brand);
 
   const browser = await puppeteer.launch({
     headless: true,
@@ -97,10 +97,14 @@ function buildFullHtml(
   products: Product[],
   images: Map<string, OptimizedImage> | undefined,
   theme: ThemeColors,
+  orientation: Orientation,
   templateHtml: string,
   watermark: boolean,
   brand?: BrandInfo,
 ): string {
+  const isLandscape = orientation === "landscape";
+  const pageWidth = isLandscape ? "297mm" : "210mm";
+  const pageHeight = isLandscape ? "210mm" : "297mm";
   const pages: string[] = [];
 
   // Cover page
@@ -181,6 +185,9 @@ function buildFullHtml(
     .replace("{{PAGES}}", pages.join("\n"))
     .replace("{{WATERMARK}}", watermarkHtml)
     .replace("{{BRAND_HEADER}}", "")
+    .replace("{{ORIENTATION}}", orientation)
+    .replace("{{PAGE_WIDTH}}", pageWidth)
+    .replace("{{PAGE_HEIGHT}}", pageHeight)
     .replace("{{PRIMARY_COLOR}}", theme.primary)
     .replace("{{SECONDARY_COLOR}}", theme.secondary)
     .replace("{{ACCENT_COLOR}}", theme.accent)
