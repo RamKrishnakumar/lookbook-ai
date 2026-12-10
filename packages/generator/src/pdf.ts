@@ -129,9 +129,13 @@ function buildFullHtml(
           ? `file://${optimized.backgroundImagePath}`
           : product.imageUrl;
 
+        const isGlass = theme.cardBackground === "glass";
+        const cardClass = isGlass ? "product-card glass" : "product-card";
+        const cardStyle = isGlass ? "" : `background-color: ${theme.cardBackground};`;
+
         return `
         <div class="product-section" style="background-image: url('${bgImage}');">
-          <div class="product-card" style="background-color: ${theme.cardBackground};">
+          <div class="${cardClass}" style="${cardStyle}">
             <h2 class="product-name" style="color: ${theme.text};">${product.name}</h2>
             <p class="product-description" style="color: ${theme.secondary};">${product.description}</p>
             <p class="product-price" style="color: ${theme.primary};">${formatPrice(product.price, product.currency)}</p>

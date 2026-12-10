@@ -95,4 +95,12 @@ export const THEME_PRESETS: Record<string, ThemeColors> = {
     text: "#F5F5F5",
     cardBackground: "#1C1C1C",
   },
+  glass: {
+    primary: "#FFFFFF",
+    secondary: "#E0E0E0",
+    accent: "#B8A9FF",
+    background: "#1A1A2E",
+    text: "#FFFFFF",
+    cardBackground: "glass",
+  },
 };

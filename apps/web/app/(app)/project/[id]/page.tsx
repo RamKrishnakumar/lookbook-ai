@@ -34,6 +34,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
   const [projectName, setProjectName] = useState("");
   const [products, setProducts] = useState<ProductInput[]>([{ ...emptyProduct }]);
   const [selectedTheme, setSelectedTheme] = useState("warm");
+  const [orientation, setOrientation] = useState<"portrait" | "landscape">("portrait");
   const [status, setStatus] = useState<GenerationStatus>("idle");
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -45,6 +46,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
       .then((data) => {
         if (data) {
           setProjectName(data.name);
+          if (data.orientation) setOrientation(data.orientation);
           if (data.products && data.products.length > 0) {
             setProducts(
               data.products.map((p: Record<string, unknown>) => ({
@@ -154,7 +156,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
           projectId,
           templateId: "editorial",
           format: "pdf",
-          orientation: "portrait",
+          orientation,
           theme: THEME_PRESETS[selectedTheme],
         }),
       });
@@ -323,6 +325,34 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
         <div className="space-y-4">
           <Card>
             <CardHeader>
+              <CardTitle className="text-sm">Layout</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setOrientation("portrait")}
+                  className={`flex-1 rounded-lg border p-3 text-center text-sm transition-colors ${
+                    orientation === "portrait" ? "border-primary bg-primary/5 font-medium" : "hover:bg-muted"
+                  }`}
+                >
+                  <div className="mx-auto mb-1 h-8 w-6 rounded border-2" style={{ borderColor: orientation === "portrait" ? "var(--primary)" : "var(--border)" }} />
+                  Portrait
+                </button>
+                <button
+                  onClick={() => setOrientation("landscape")}
+                  className={`flex-1 rounded-lg border p-3 text-center text-sm transition-colors ${
+                    orientation === "landscape" ? "border-primary bg-primary/5 font-medium" : "hover:bg-muted"
+                  }`}
+                >
+                  <div className="mx-auto mb-1 h-6 w-8 rounded border-2" style={{ borderColor: orientation === "landscape" ? "var(--primary)" : "var(--border)" }} />
+                  Landscape
+                </button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Palette className="h-5 w-5" />
                 Theme
@@ -340,14 +370,21 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
                   }`}
                 >
                   <div className="flex gap-1">
-                    {[colors.primary, colors.secondary, colors.accent].map(
-                      (color, i) => (
-                        <div
-                          key={i}
-                          className="h-6 w-6 rounded-full border"
-                          style={{ backgroundColor: color }}
-                        />
-                      ),
+                    {name === "glass" ? (
+                      <div className="h-6 w-18 rounded-full border px-2 text-[10px] leading-6 font-medium"
+                        style={{ background: "linear-gradient(135deg, rgba(255,255,255,0.4), rgba(255,255,255,0.1))", backdropFilter: "blur(4px)" }}>
+                        Frosted
+                      </div>
+                    ) : (
+                      [colors.primary, colors.secondary, colors.accent].map(
+                        (color, i) => (
+                          <div
+                            key={i}
+                            className="h-6 w-6 rounded-full border"
+                            style={{ backgroundColor: color }}
+                          />
+                        ),
+                      )
                     )}
                   </div>
                   <span className="text-sm font-medium capitalize">{name}</span>
