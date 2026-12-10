@@ -10,20 +10,20 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
+    "@clerk/nextjs": "^7.12.4",
+    "@lookbook-ai/db": "*",
+    "@lookbook-ai/generator": "*",
+    "@lookbook-ai/templates": "*",
+    "@lookbook-ai/types": "*",
+    "bullmq": "^5.0.0",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "^2.1.0",
+    "ioredis": "^5.4.0",
+    "lucide-react": "^0.468.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "@clerk/nextjs": "^6.0.0",
-    "bullmq": "^5.0.0",
-    "ioredis": "^5.4.0",
-    "lucide-react": "^0.468.0",
-    "class-variance-authority": "^0.7.0",
-    "clsx": "^2.1.0",
-    "tailwind-merge": "^2.6.0",
-    "@lookbook-ai/types": "*",
-    "@lookbook-ai/db": "*",
-    "@lookbook-ai/generator": "*",
-    "@lookbook-ai/templates": "*"
+    "tailwind-merge": "^2.6.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

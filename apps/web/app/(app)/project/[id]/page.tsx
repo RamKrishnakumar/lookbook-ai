@@ -1,14 +1,15 @@
 "use client";
 
-import { useState, useCallback, use } from "react";
+import { useState, useCallback, useEffect, use } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Upload, Palette, FileDown, Loader2, Plus, Trash2 } from "lucide-react";
+import { Upload, Palette, FileDown, Loader2, Plus, Trash2, ArrowLeft } from "lucide-react";
 import { THEME_PRESETS } from "@lookbook-ai/types";
+import Link from "next/link";
 
 interface ProductInput {
   name: string;
@@ -30,11 +31,35 @@ type GenerationStatus = "idle" | "uploading" | "queued" | "processing" | "comple
 
 export default function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: projectId } = use(params);
+  const [projectName, setProjectName] = useState("");
   const [products, setProducts] = useState<ProductInput[]>([{ ...emptyProduct }]);
   const [selectedTheme, setSelectedTheme] = useState("warm");
   const [status, setStatus] = useState<GenerationStatus>("idle");
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
-  const [jobId, setJobId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    fetch(`/api/projects/${projectId}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data) {
+          setProjectName(data.name);
+          if (data.products && data.products.length > 0) {
+            setProducts(
+              data.products.map((p: Record<string, unknown>) => ({
+                name: String(p.name || ""),
+                price: String(Number(p.price || 0) / 100),
+                description: String(p.description || ""),
+                imageUrl: String(p.imageUrl || p.image_url || ""),
+                collection: String(p.collection || ""),
+              })),
+            );
+          }
+        }
+      })
+      .finally(() => setLoading(false));
+  }, [projectId]);
 
   const addProduct = () => setProducts((prev) => [...prev, { ...emptyProduct }]);
 
@@ -71,6 +96,30 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
     reader.readAsText(file);
   }, []);
 
+  async function saveProducts() {
+    const validProducts = products.filter((p) => p.name);
+    if (validProducts.length === 0) return;
+
+    setSaving(true);
+    try {
+      await fetch(`/api/projects/${projectId}/products`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          products: validProducts.map((p) => ({
+            name: p.name,
+            price: parseFloat(p.price || "0"),
+            description: p.description,
+            imageUrl: p.imageUrl,
+            collection: p.collection,
+          })),
+        }),
+      });
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function generate() {
     const validProducts = products.filter((p) => p.name && p.imageUrl);
     if (validProducts.length === 0) {
@@ -81,15 +130,28 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
     setStatus("uploading");
 
     try {
+      // Save products first
+      await fetch(`/api/projects/${projectId}/products`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          products: validProducts.map((p) => ({
+            name: p.name,
+            price: parseFloat(p.price || "0"),
+            description: p.description,
+            imageUrl: p.imageUrl,
+            collection: p.collection,
+          })),
+        }),
+      });
+
+      setStatus("queued");
+
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           projectId,
-          products: validProducts.map((p) => ({
-            ...p,
-            price: Math.round(parseFloat(p.price || "0") * 100),
-          })),
           templateId: "editorial",
           format: "pdf",
           orientation: "portrait",
@@ -98,19 +160,21 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
       });
 
       if (!response.ok) {
-        throw new Error("Generation request failed");
+        const err = await response.json();
+        alert(err.error || "Generation failed");
+        setStatus("failed");
+        return;
       }
 
-      const { jobId: newJobId } = await response.json();
-      setJobId(newJobId);
-      setStatus("queued");
-      pollJobStatus(newJobId);
+      const { jobId } = await response.json();
+      setStatus("processing");
+      pollJobStatus(jobId);
     } catch {
       setStatus("failed");
     }
   }
 
-  async function pollJobStatus(id: string) {
+  function pollJobStatus(id: string) {
     const poll = async () => {
       try {
         const response = await fetch(`/api/jobs/${id}`);
@@ -124,24 +188,42 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
         }
         if (job.status === "failed") {
           setStatus("failed");
+          alert(job.errorMessage || "Generation failed");
           return;
         }
-        setStatus("processing");
         setTimeout(poll, 2000);
       } catch {
         setTimeout(poll, 5000);
       }
     };
-    poll();
+    setTimeout(poll, 3000);
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Project</h1>
-        <div className="flex gap-2">
-          <Badge variant="outline">{products.length} products</Badge>
+      <div className="flex items-center gap-4">
+        <Link href="/dashboard">
+          <Button variant="ghost" size="icon">
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+        </Link>
+        <div className="flex-1">
+          <h1 className="text-2xl font-bold">{projectName || "Project"}</h1>
         </div>
+        <Badge variant="outline">
+          {products.filter((p) => p.name).length} products
+        </Badge>
+        <Button variant="outline" onClick={saveProducts} disabled={saving}>
+          {saving ? "Saving..." : "Save Products"}
+        </Button>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -159,7 +241,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
                       onChange={handleJsonUpload}
                     />
                     <span className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-xs font-medium border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground h-8 px-3 cursor-pointer">
-                      <Upload className="mr-2 h-4 w-4" />
+                      <Upload className="mr-1 h-3 w-3" />
                       Import JSON
                     </span>
                   </label>
@@ -294,7 +376,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     {status === "uploading"
-                      ? "Uploading..."
+                      ? "Saving products..."
                       : status === "queued"
                         ? "Queued..."
                         : "Generating..."}
@@ -303,7 +385,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
               </Button>
 
               {status === "completed" && downloadUrl && (
-                <a href={downloadUrl} download>
+                <a href={downloadUrl} download="lookbook.pdf">
                   <Button variant="outline" className="w-full">
                     <FileDown className="mr-2 h-4 w-4" />
                     Download PDF

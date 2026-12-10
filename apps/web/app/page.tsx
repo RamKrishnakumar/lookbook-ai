@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { LandingNav, LandingCta } from "@/components/landing-nav";
 import {
   FileText,
   Globe,
@@ -115,12 +116,7 @@ export default function LandingPage() {
             <Link href="#pricing" className="text-sm text-muted-foreground hover:text-foreground">
               Pricing
             </Link>
-            <Link href="/sign-in">
-              <Button variant="ghost" size="sm">Sign In</Button>
-            </Link>
-            <Link href="/sign-up">
-              <Button size="sm">Get Started</Button>
-            </Link>
+            <LandingNav />
           </nav>
         </div>
       </header>
@@ -140,9 +136,7 @@ export default function LandingPage() {
           Editable PPTX included.
         </p>
         <div className="flex justify-center gap-4">
-          <Link href="/sign-up">
-            <Button size="lg">Create Your Lookbook</Button>
-          </Link>
+          <LandingCta />
           <Link href="#features">
             <Button variant="outline" size="lg">See How It Works</Button>
           </Link>

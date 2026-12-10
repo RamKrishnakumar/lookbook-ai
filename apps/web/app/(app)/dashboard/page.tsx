@@ -1,25 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Plus, FileText, Download } from "lucide-react";
+import { Plus, FileText, Loader2 } from "lucide-react";
 
 interface Project {
   id: string;
   name: string;
-  productCount: number;
-  lastGeneration?: string;
-  status: "draft" | "generated";
+  templateId: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export default function DashboardPage() {
+  const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState("");
   const [creating, setCreating] = useState(false);
+
+  const loadProjects = useCallback(async () => {
+    try {
+      const response = await fetch("/api/projects");
+      if (response.ok) {
+        const data = await response.json();
+        setProjects(data);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadProjects();
+  }, [loadProjects]);
 
   async function createProject() {
     if (!newName.trim()) return;
@@ -32,13 +51,21 @@ export default function DashboardPage() {
       });
       if (response.ok) {
         const project = await response.json();
-        setProjects((prev) => [...prev, project]);
         setNewName("");
         setShowCreate(false);
+        router.push(`/project/${project.id}`);
       }
     } finally {
       setCreating(false);
     }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
   }
 
   return (
@@ -71,6 +98,7 @@ export default function DashboardPage() {
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && createProject()}
+                autoFocus
               />
               <Button onClick={createProject} disabled={creating}>
                 {creating ? "Creating..." : "Create"}
@@ -98,27 +126,21 @@ export default function DashboardPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {projects.map((project) => (
-            <a key={project.id} href={`/project/${project.id}`}>
-              <Card className="cursor-pointer transition-shadow hover:shadow-md">
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-base">{project.name}</CardTitle>
-                    <Badge variant={project.status === "generated" ? "default" : "secondary"}>
-                      {project.status}
-                    </Badge>
-                  </div>
-                  <CardDescription>
-                    {project.productCount} products
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Download className="h-4 w-4" />
-                    {project.lastGeneration || "No generations yet"}
-                  </div>
-                </CardContent>
-              </Card>
-            </a>
+            <Card
+              key={project.id}
+              className="cursor-pointer transition-shadow hover:shadow-md"
+              onClick={() => router.push(`/project/${project.id}`)}
+            >
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-base">{project.name}</CardTitle>
+                  <Badge variant="secondary">{project.templateId}</Badge>
+                </div>
+                <CardDescription>
+                  Created {new Date(project.createdAt).toLocaleDateString()}
+                </CardDescription>
+              </CardHeader>
+            </Card>
           ))}
         </div>
       )}
