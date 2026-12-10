@@ -132,10 +132,14 @@ function buildFullHtml(
         const isGlass = theme.cardBackground === "glass";
         const cardClass = isGlass ? "product-card glass" : "product-card";
         const cardStyle = isGlass ? "" : `background-color: ${theme.cardBackground};`;
+        const glassBg = isGlass
+          ? `<div class="glass-bg" style="background-image: url('${bgImage}');"></div><div class="glass-overlay"></div>`
+          : "";
 
         return `
         <div class="product-section" style="background-image: url('${bgImage}');">
           <div class="${cardClass}" style="${cardStyle}">
+            ${glassBg}
             <h2 class="product-name" style="color: ${theme.text};">${product.name}</h2>
             <p class="product-description" style="color: ${theme.secondary};">${product.description}</p>
             <p class="product-price" style="color: ${theme.primary};">${formatPrice(product.price, product.currency)}</p>

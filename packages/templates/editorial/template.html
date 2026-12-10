@@ -160,11 +160,26 @@
     }
 
     .product-card.glass {
-      background: rgba(255, 255, 255, 0.25);
-      backdrop-filter: blur(20px) saturate(1.6);
-      -webkit-backdrop-filter: blur(20px) saturate(1.6);
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      box-shadow: 0 4mm 16mm rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 4mm 16mm rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      overflow: hidden;
+    }
+
+    .glass-bg {
+      position: absolute;
+      inset: -20px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(20px) saturate(1.4) brightness(0.7);
+      z-index: -1;
+    }
+
+    .glass-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.15);
+      z-index: -1;
     }
 
     .product-name {
@@ -174,6 +189,8 @@
       margin-bottom: 4mm;
       line-height: 1.2;
       color: {{TEXT_COLOR}};
+      position: relative;
+      z-index: 2;
     }
 
     .product-description {
@@ -182,6 +199,8 @@
       margin-bottom: 4mm;
       color: {{SECONDARY_COLOR}};
       font-weight: 300;
+      position: relative;
+      z-index: 2;
     }
 
     .product-price {
@@ -190,6 +209,8 @@
       font-weight: 700;
       color: {{PRIMARY_COLOR}};
       margin-bottom: 2mm;
+      position: relative;
+      z-index: 2;
     }
 
     .product-collection {
@@ -198,6 +219,8 @@
       letter-spacing: 0.15em;
       color: {{ACCENT_COLOR}};
       font-weight: 500;
+      position: relative;
+      z-index: 2;
     }
 
     .product-image-frame {
