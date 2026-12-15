@@ -8,6 +8,8 @@ export interface User {
   tier: SubscriptionTier;
   generationsUsed: number;
   generationsLimit: number;
+  downloadsUsed: number;
+  downloadsResetAt: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -25,26 +27,30 @@ export interface Project {
 
 export const TIER_LIMITS: Record<
   SubscriptionTier,
-  { products: number; generationsPerMonth: number; formats: string[] }
+  { products: number; downloadsPerMonth: number; generationsPerMonth: number; formats: string[] }
 > = {
   free: {
-    products: 5,
-    generationsPerMonth: 3,
+    products: 30,
+    downloadsPerMonth: 5,
+    generationsPerMonth: 100,
     formats: ["pdf"],
   },
   starter: {
-    products: 50,
-    generationsPerMonth: 20,
+    products: 100,
+    downloadsPerMonth: 50,
+    generationsPerMonth: 1000,
     formats: ["pdf", "pptx"],
   },
   pro: {
-    products: 200,
-    generationsPerMonth: 100,
+    products: 500,
+    downloadsPerMonth: Infinity,
+    generationsPerMonth: Infinity,
     formats: ["pdf", "pptx", "google-slides"],
   },
   agency: {
     products: Infinity,
-    generationsPerMonth: 500,
+    downloadsPerMonth: Infinity,
+    generationsPerMonth: Infinity,
     formats: ["pdf", "pptx", "google-slides"],
   },
 };
