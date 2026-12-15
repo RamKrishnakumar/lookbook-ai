@@ -26,10 +26,9 @@
       print-color-adjust: exact;
     }
 
-    /* ---- Page shell ---- */
     .page {
       width: {{PAGE_WIDTH}};
-      min-height: {{PAGE_HEIGHT}};
+      height: {{PAGE_HEIGHT}};
       position: relative;
       overflow: hidden;
     }
@@ -38,7 +37,7 @@
       page-break-before: always;
     }
 
-    /* ---- Cover ---- */
+    /* ========== COVER PAGE ========== */
     .cover-page {
       display: flex;
       align-items: center;
@@ -81,7 +80,7 @@
       letter-spacing: 0.15em;
     }
 
-    /* ---- Closing ---- */
+    /* ========== CLOSING PAGE ========== */
     .closing-page {
       display: flex;
       align-items: center;
@@ -119,14 +118,13 @@
       text-decoration: none;
     }
 
-    /* ---- Product page ---- */
-    .product-page {
+    /* ========== LANDSCAPE PRODUCT PAGE (48/52 split) ========== */
+    .product-page.landscape {
       display: flex;
       flex-direction: column;
       padding: 0;
     }
 
-    /* Header bar */
     .page-header {
       display: flex;
       align-items: center;
@@ -153,7 +151,6 @@
       opacity: 0.6;
     }
 
-    /* Main content area */
     .product-body {
       flex: 1;
       display: flex;
@@ -161,7 +158,6 @@
       overflow: hidden;
     }
 
-    /* Info panel (left) */
     .product-info {
       width: 48%;
       padding: 10mm 10mm 8mm 10mm;
@@ -170,7 +166,6 @@
       justify-content: center;
       position: relative;
       z-index: 2;
-      background: {{CARD_BACKGROUND}};
     }
 
     .product-info.glass {
@@ -273,7 +268,6 @@
       line-height: 1;
     }
 
-    /* Image panel (right) */
     .product-image-panel {
       width: 52%;
       position: relative;
@@ -285,10 +279,8 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      border-radius: 3mm 0 0 3mm;
     }
 
-    /* Shadow edge between info and image */
     .product-image-panel::before {
       content: '';
       position: absolute;
@@ -301,27 +293,162 @@
       pointer-events: none;
     }
 
-    .product-image-badge {
+    .image-badge {
       position: absolute;
       top: 6mm;
       left: 6mm;
       padding: 2mm 4mm;
-      background: rgba(255,255,255,0.15);
-      border: 0.3mm solid rgba(255,255,255,0.25);
+      background: rgba(0,0,0,0.35);
+      border: 0.3mm solid rgba(255,255,255,0.2);
       border-radius: 1.5mm;
       z-index: 2;
     }
 
-    .product-image-badge span {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 9pt;
-      font-weight: 600;
-      font-style: italic;
+    .image-badge span {
+      font-family: 'Inter', sans-serif;
+      font-size: 7pt;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       color: #fff;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.4);
     }
 
-    /* Watermark */
+    /* ========== PORTRAIT PRODUCT PAGE (top image, bottom info) ========== */
+    .product-page.portrait {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header bar for portrait */
+    .portrait-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5mm 8mm;
+      flex-shrink: 0;
+      border-bottom: 0.3mm solid rgba(128, 128, 128, 0.15);
+    }
+
+    .portrait-header-brand {
+      font-family: 'Inter', sans-serif;
+      font-size: 7pt;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .portrait-header-num {
+      font-family: 'Inter', sans-serif;
+      font-size: 7pt;
+      font-weight: 300;
+      letter-spacing: 0.1em;
+      opacity: 0.5;
+    }
+
+    /* Image section — top 55% */
+    .portrait-image-section {
+      flex: 0 0 55%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6mm 12mm 4mm 12mm;
+    }
+
+    .portrait-image-section img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 2mm;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+    }
+
+    .portrait-collection-badge {
+      position: absolute;
+      top: 8mm;
+      right: 14mm;
+      padding: 1.5mm 4mm;
+      background: rgba(0,0,0,0.3);
+      border: 0.3mm solid rgba(255,255,255,0.15);
+      border-radius: 1.5mm;
+    }
+
+    .portrait-collection-badge span {
+      font-family: 'Inter', sans-serif;
+      font-size: 6.5pt;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    /* Glass variant for image section */
+    .portrait-image-section.glass-bg {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .portrait-glass-bg {
+      position: absolute;
+      inset: -40px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(28px) saturate(1.4) brightness(0.55);
+      z-index: 0;
+    }
+
+    .portrait-glass-tint {
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.08);
+      z-index: 1;
+    }
+
+    .portrait-image-section.glass-bg img {
+      position: relative;
+      z-index: 2;
+    }
+
+    .portrait-image-section.glass-bg .portrait-collection-badge {
+      z-index: 3;
+    }
+
+    /* Info section — bottom 45% */
+    .portrait-info-section {
+      flex: 1;
+      padding: 6mm 12mm 10mm 12mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .portrait-info-section .product-collection {
+      margin-bottom: 3mm;
+      font-size: 7pt;
+    }
+
+    .portrait-info-section .product-name {
+      font-size: 30pt;
+      margin-bottom: 3mm;
+    }
+
+    .portrait-info-section .product-divider {
+      margin-bottom: 4mm;
+    }
+
+    .portrait-info-section .product-description {
+      font-size: 9pt;
+      max-width: 85%;
+      margin-bottom: 6mm;
+    }
+
+    .portrait-info-section .product-price {
+      font-size: 28pt;
+    }
+
+    /* ========== WATERMARK ========== */
     .watermark {
       position: fixed;
       bottom: 3mm;
