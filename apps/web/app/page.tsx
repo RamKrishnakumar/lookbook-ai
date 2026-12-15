@@ -52,7 +52,7 @@ const tiers = [
     name: "Free",
     price: "$0",
     period: "forever",
-    features: ["5 products", "1 template", "PDF only", "3 gen/month", "Watermark"],
+    features: ["30 products", "All templates", "PDF only", "5 downloads/month", "Watermark"],
     cta: "Get Started Free",
     highlighted: false,
   },
@@ -61,10 +61,10 @@ const tiers = [
     price: "$9",
     period: "/month",
     features: [
-      "50 products",
+      "100 products",
       "All templates",
       "PDF + PPTX",
-      "20 gen/month",
+      "50 downloads/month",
       "No watermark",
     ],
     cta: "Start Free Trial",
@@ -75,10 +75,10 @@ const tiers = [
     price: "$29",
     period: "/month",
     features: [
-      "200 products",
+      "500 products",
       "All formats",
       "Google Slides",
-      "100 gen/month",
+      "Unlimited downloads",
       "API access",
       "Priority queue",
     ],
@@ -93,7 +93,7 @@ const tiers = [
       "Unlimited products",
       "White-label",
       "Bulk API",
-      "500 gen/month",
+      "Unlimited downloads",
       "Dedicated support",
     ],
     cta: "Contact Sales",
@@ -101,9 +101,24 @@ const tiers = [
   },
 ];
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "LookbookAI",
+  applicationCategory: "DesignApplication",
+  operatingSystem: "Web",
+  description:
+    "Convert product catalogs into professional lookbook PDFs and presentations",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-background">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <header className="border-b border-border">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <div className="flex items-center gap-2">

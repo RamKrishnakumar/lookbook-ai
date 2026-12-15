@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, FileText, Loader2, Globe } from "lucide-react";
+import { Plus, FileText, Loader2, Globe, Trash2 } from "lucide-react";
 
 interface Project {
   id: string;
@@ -64,6 +64,13 @@ export default function DashboardPage() {
   useEffect(() => {
     loadProjects();
   }, [loadProjects]);
+
+  async function deleteProject(id: string, e: React.MouseEvent) {
+    e.stopPropagation();
+    if (!confirm("Delete this project and all its products?")) return;
+    await fetch(`/api/projects/${id}`, { method: "DELETE" });
+    setProjects((prev) => prev.filter((p) => p.id !== id));
+  }
 
   async function createProject() {
     if (!form.name.trim()) return;
@@ -235,7 +242,17 @@ export default function DashboardPage() {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-base">{project.name}</CardTitle>
-                  <Badge variant="secondary">{project.orientation}</Badge>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="secondary">{project.orientation}</Badge>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                      onClick={(e) => deleteProject(project.id, e)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
                 </div>
                 <CardDescription>
                   {project.brandName && (
