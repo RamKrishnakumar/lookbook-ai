@@ -8,6 +8,7 @@ export interface Product {
   sku?: string;
   category?: string;
   collection?: string;
+  productUrl?: string;
   variants?: ProductVariant[];
   metadata?: Record<string, string>;
 }
@@ -35,7 +36,7 @@ export interface Catalog {
   products: Product[];
 }
 
-export type TemplateId = "editorial" | "minimal" | "luxury" | "grid";
+export type TemplateId = "editorial" | "sable" | "stillhouse" | "formindex" | "fieldnotes";
 
 export type OutputFormat = "pdf" | "pptx" | "google-slides";
 
