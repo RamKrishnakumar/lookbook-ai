@@ -41,6 +41,8 @@ export const users = pgTable("users", {
   tier: tierEnum("tier").notNull().default("free"),
   generationsUsed: integer("generations_used").notNull().default(0),
   generationsLimit: integer("generations_limit").notNull().default(3),
+  downloadsUsed: integer("downloads_used").notNull().default(0),
+  downloadsResetAt: timestamp("downloads_reset_at").notNull().defaultNow(),
   stripeCustomerId: varchar("stripe_customer_id", { length: 255 }),
   stripeSubscriptionId: varchar("stripe_subscription_id", { length: 255 }),
   createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -79,6 +81,7 @@ export const products = pgTable("products", {
   sku: varchar("sku", { length: 100 }),
   category: varchar("category", { length: 255 }),
   collection: varchar("collection", { length: 255 }),
+  productUrl: text("product_url"),
   metadata: jsonb("metadata").default({}),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -113,4 +116,85 @@ export const templates = pgTable("templates", {
   tierRequired: tierEnum("tier_required").notNull().default("free"),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// ---- Catalog crawl job tables ----
+
+export const catalogJobStatusEnum = pgEnum("catalog_job_status", [
+  "pending",
+  "crawling",
+  "finalizing",
+  "exporting",
+  "completed",
+  "failed",
+]);
+
+export const urlStatusEnum = pgEnum("url_status", [
+  "queued",
+  "crawling",
+  "completed",
+  "failed",
+]);
+
+export const catalogJobs = pgTable("catalog_jobs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  projectId: uuid("project_id")
+    .notNull()
+    .references(() => projects.id, { onDelete: "cascade" }),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  status: catalogJobStatusEnum("status").notNull().default("pending"),
+  totalUrls: integer("total_urls").notNull().default(0),
+  completedUrls: integer("completed_urls").notNull().default(0),
+  failedUrls: integer("failed_urls").notNull().default(0),
+  totalProducts: integer("total_products").notNull().default(0),
+  errorMessage: text("error_message"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at"),
+});
+
+export const catalogJobUrls = pgTable("catalog_job_urls", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  jobId: uuid("job_id")
+    .notNull()
+    .references(() => catalogJobs.id, { onDelete: "cascade" }),
+  url: text("url").notNull(),
+  categoryLabel: varchar("category_label", { length: 255 }),
+  status: urlStatusEnum("status").notNull().default("queued"),
+  extractionMethod: varchar("extraction_method", { length: 50 }),
+  productsFound: integer("products_found").notNull().default(0),
+  retryCount: integer("retry_count").notNull().default(0),
+  maxRetries: integer("max_retries").notNull().default(3),
+  errorMessage: text("error_message"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at"),
+});
+
+export const catalogProducts = pgTable("catalog_products", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  jobId: uuid("job_id")
+    .notNull()
+    .references(() => catalogJobs.id, { onDelete: "cascade" }),
+  jobUrlId: uuid("job_url_id").references(() => catalogJobUrls.id, {
+    onDelete: "set null",
+  }),
+  dedupKey: varchar("dedup_key", { length: 500 }).notNull(),
+  name: varchar("name", { length: 500 }).notNull(),
+  price: integer("price"),
+  currency: varchar("currency", { length: 3 }).default("USD"),
+  description: text("description").default(""),
+  imageUrl: text("image_url"),
+  optimizedImageUrl: text("optimized_image_url"),
+  sku: varchar("sku", { length: 100 }),
+  category: varchar("category", { length: 255 }),
+  subcategory: varchar("subcategory", { length: 255 }),
+  collection: varchar("collection", { length: 255 }),
+  productUrl: text("product_url"),
+  metadata: jsonb("metadata").default({}),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  // Dedup enforced in application layer via ON CONFLICT (job_id, dedup_key)
 });
