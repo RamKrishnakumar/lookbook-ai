@@ -2,20 +2,53 @@ name: Deploy Worker
 
 on:
   push:
-    branches: [main]
+    branches: [main, staging]
     paths:
       - "apps/worker/**"
       - "packages/generator/**"
+      - "packages/crawler/**"
       - "packages/templates/**"
-      - "infrastructure/docker/**"
+      - "packages/db/**"
+      - "packages/types/**"
+
+concurrency:
+  group: deploy-worker-${{ github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
+    name: Deploy Worker to ${{ github.ref_name == 'main' && 'Production' || 'Staging' }}
     runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build Docker image
-        run: docker build -f infrastructure/docker/Dockerfile.worker -t lookbook-ai-worker .
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
 
-      # Push to container registry (Railway/Fly.io) — configure in secrets
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check worker
+        run: npx turbo type-check --filter=@lookbook-ai/worker
+
+      # Option A: Railway deploy
+      - name: Deploy to Railway
+        if: ${{ secrets.RAILWAY_TOKEN != '' }}
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          npm i -g @railway/cli
+          railway up --service worker --environment ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+
+      # Option B: Docker + container registry (uncomment when ready)
+      # - name: Build Docker image
+      #   run: docker build -f infrastructure/docker/Dockerfile.worker -t lookbook-ai-worker:${{ github.sha }} .
+      # - name: Push to registry
+      #   run: |
+      #     echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+      #     docker tag lookbook-ai-worker:${{ github.sha }} ${{ secrets.DOCKER_REGISTRY }}/lookbook-ai-worker:${{ github.sha }}
+      #     docker push ${{ secrets.DOCKER_REGISTRY }}/lookbook-ai-worker:${{ github.sha }}
