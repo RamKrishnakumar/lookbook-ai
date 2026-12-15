@@ -1,11 +1,13 @@
 import { Queue, Worker, type Job } from "bullmq";
 import type IORedis from "ioredis";
-import type { GenerationRequest } from "@lookbook-ai/types";
 
-export const QUEUE_NAME = "lookbook-generation";
+export const GENERATION_QUEUE = "lookbook-generation";
+export const CRAWL_URL_QUEUE = "crawl-url";
+export const FINALIZE_CATALOG_QUEUE = "finalize-catalog";
+export const EXPORT_CATALOG_QUEUE = "export-catalog";
 
-export function createGenerationQueue(connection: IORedis) {
-  return new Queue<GenerationRequest>(QUEUE_NAME, {
+export function createQueue<T>(name: string, connection: IORedis) {
+  return new Queue<T>(name, {
     connection,
     defaultJobOptions: {
       attempts: 3,
@@ -16,13 +18,11 @@ export function createGenerationQueue(connection: IORedis) {
   });
 }
 
-export function createGenerationWorker(
+export function createWorker<T>(
+  name: string,
   connection: IORedis,
-  processor: (job: Job<GenerationRequest>) => Promise<void>,
+  processor: (job: Job<T>) => Promise<void>,
   concurrency: number = 2,
 ) {
-  return new Worker<GenerationRequest>(QUEUE_NAME, processor, {
-    connection,
-    concurrency,
-  });
+  return new Worker<T>(name, processor, { connection, concurrency });
 }

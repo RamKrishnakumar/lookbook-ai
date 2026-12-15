@@ -34,7 +34,7 @@ export async function POST(
   }
 
   const tierLimit =
-    user.tier === "free" ? 5 : user.tier === "starter" ? 50 : user.tier === "pro" ? 200 : Infinity;
+    user.tier === "free" ? 30 : user.tier === "starter" ? 100 : user.tier === "pro" ? 500 : Infinity;
 
   if (products.length > tierLimit) {
     return NextResponse.json(
@@ -51,10 +51,11 @@ export async function POST(
       products.map((p: Record<string, unknown>, index: number) => ({
         projectId,
         name: String(p.name || ""),
-        price: typeof p.price === "number" ? p.price : Math.round(parseFloat(String(p.price || "0"))),
-        currency: String(p.currency || "USD"),
+        price: typeof p.price === "number" ? Math.round(p.price) : Math.round(parseFloat(String(p.price || "0"))),
+        currency: String(p.currency || project.currency || "INR"),
         description: String(p.description || ""),
         imageUrl: String(p.imageUrl || ""),
+        productUrl: p.productUrl ? String(p.productUrl) : null,
         sku: p.sku ? String(p.sku) : null,
         category: p.category ? String(p.category) : null,
         collection: p.collection ? String(p.collection) : null,

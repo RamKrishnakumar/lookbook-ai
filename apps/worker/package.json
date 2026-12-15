@@ -13,6 +13,7 @@
     "bullmq": "^5.0.0",
     "ioredis": "^5.4.0",
     "@lookbook-ai/generator": "*",
+    "@lookbook-ai/crawler": "*",
     "@lookbook-ai/templates": "*",
     "@lookbook-ai/db": "*",
     "@lookbook-ai/types": "*"

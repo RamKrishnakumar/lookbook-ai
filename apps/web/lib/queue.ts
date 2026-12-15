@@ -9,17 +9,26 @@ let queue: Queue<GenerationRequest> | null = null;
 
 function getConnection() {
   if (!connection) {
-    const url = process.env.REDIS_URL || "redis://localhost:6379";
-    connection = new IORedis(url, { maxRetriesPerRequest: null });
+    const url = process.env.REDIS_URL;
+    if (!url) return null;
+    connection = new IORedis(url, {
+      maxRetriesPerRequest: null,
+      retryStrategy(times) {
+        if (times > 3) return null;
+        return Math.min(times * 1000, 5000);
+      },
+      lazyConnect: true,
+    });
+    connection.on("error", () => {});
   }
   return connection;
 }
 
 export function getGenerationQueue() {
   if (!queue) {
-    queue = new Queue<GenerationRequest>(QUEUE_NAME, {
-      connection: getConnection(),
-    });
+    const conn = getConnection();
+    if (!conn) return null;
+    queue = new Queue<GenerationRequest>(QUEUE_NAME, { connection: conn });
   }
   return queue;
 }

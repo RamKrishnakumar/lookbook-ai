@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
     "@lookbook-ai/db",
     "@lookbook-ai/generator",
     "@lookbook-ai/templates",
+    "@lookbook-ai/crawler",
   ],
   turbopack: {
     rules: {
