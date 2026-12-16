@@ -1,20 +1,36 @@
 name: Deploy Web
 
+# Vercel GitHub integration handles deployments automatically:
+# - Push to main → production deploy
+# - Push to staging → preview deploy
+# - PR → preview deploy with comment
+#
+# This workflow is kept as a manual fallback.
+# To use it, add these GitHub secrets:
+#   VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID
+
 on:
-  push:
-    branches: [main, staging]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Deploy environment"
+        required: true
+        default: "production"
+        type: choice
+        options:
+          - production
+          - staging
 
 concurrency:
-  group: deploy-web-${{ github.ref_name }}
+  group: deploy-web-${{ github.event.inputs.environment }}
   cancel-in-progress: false
 
 jobs:
   deploy:
-    name: Deploy to ${{ github.ref_name == 'main' && 'Production' || 'Staging' }}
+    name: Deploy to ${{ github.event.inputs.environment }}
     runs-on: ubuntu-latest
     environment:
-      name: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
-      url: ${{ github.ref_name == 'main' && 'https://lookbookai.com' || 'https://staging.lookbookai.com' }}
+      name: ${{ github.event.inputs.environment }}
     steps:
       - uses: actions/checkout@v4
 
@@ -28,13 +44,6 @@ jobs:
 
       - name: Build
         run: npm run build
-        env:
-          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
-          CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          NEXT_PUBLIC_GA_ID: ${{ secrets.NEXT_PUBLIC_GA_ID }}
-          NEXT_PUBLIC_ADSENSE_ID: ${{ secrets.NEXT_PUBLIC_ADSENSE_ID }}
-          NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
 
       - name: Deploy to Vercel
         uses: amondnet/vercel-action@v25
@@ -42,13 +51,5 @@ jobs:
           vercel-token: ${{ secrets.VERCEL_TOKEN }}
           vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
           vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-          vercel-args: ${{ github.ref_name == 'main' && '--prod' || '' }}
+          vercel-args: ${{ github.event.inputs.environment == 'production' && '--prod' || '' }}
           working-directory: apps/web
-
-      - name: Post deploy summary
-        run: |
-          ENV="${{ github.ref_name == 'main' && 'production' || 'staging' }}"
-          echo "### Deployment Complete" >> $GITHUB_STEP_SUMMARY
-          echo "- Environment: ${ENV}" >> $GITHUB_STEP_SUMMARY
-          echo "- Branch: ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
-          echo "- Commit: ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
