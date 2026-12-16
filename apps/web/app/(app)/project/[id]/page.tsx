@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect, use } from "react";
+import { useState, useCallback, useEffect, useMemo, use } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -25,6 +25,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { THEME_PRESETS } from "@lookbook-ai/types";
+import Image from "next/image";
 import Link from "next/link";
 
 interface ProductInput {
@@ -60,8 +61,6 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  const [blobUrl, setBlobUrl] = useState<string | null>(null);
-
   // Input mode state
   const [inputMode, setInputMode] = useState<InputMode>("crawl");
   const [crawlUrls, setCrawlUrls] = useState<Array<{ url: string; category: string }>>([
@@ -80,15 +79,9 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
     id: string; url: string; status: string; productsFound: number; errorMessage?: string;
   }>>([]);
 
-  useEffect(() => {
-    if (!downloadUrl) {
-      setBlobUrl(null);
-      return;
-    }
-    if (downloadUrl.startsWith("/api/")) {
-      setBlobUrl(downloadUrl);
-      return;
-    }
+  const blobUrl = useMemo(() => {
+    if (!downloadUrl) return null;
+    if (downloadUrl.startsWith("/api/")) return downloadUrl;
     if (downloadUrl.startsWith("data:")) {
       try {
         const [header, data] = downloadUrl.split(",");
@@ -100,13 +93,12 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
           bytes[i] = binaryString.charCodeAt(i);
         }
         const blob = new Blob([bytes], { type: mime });
-        const url = URL.createObjectURL(blob);
-        setBlobUrl(url);
-        return () => URL.revokeObjectURL(url);
+        return URL.createObjectURL(blob);
       } catch {
-        setBlobUrl(null);
+        return null;
       }
     }
+    return null;
   }, [downloadUrl]);
 
   useEffect(() => {
@@ -194,7 +186,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
       }
     };
     reader.readAsText(file);
-  }, []);
+  }, [projectId]);
 
   function addCrawlUrl() {
     setCrawlUrls((prev) => [...prev, { url: "", category: "" }]);
@@ -905,14 +897,13 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
                             className="group relative overflow-hidden rounded-lg border bg-muted/30"
                           >
                             {product.imageUrl ? (
-                              <div className="aspect-square overflow-hidden">
-                                <img
+                              <div className="relative aspect-square overflow-hidden">
+                                <Image
                                   src={product.imageUrl}
                                   alt={product.name}
-                                  className="h-full w-full object-cover transition-transform group-hover:scale-105"
-                                  onError={(e) => {
-                                    (e.target as HTMLImageElement).style.display = "none";
-                                  }}
+                                  fill
+                                  unoptimized
+                                  className="object-cover transition-transform group-hover:scale-105"
                                 />
                               </div>
                             ) : (
@@ -937,11 +928,13 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
                         {products.map((product, index) => (
                           <div key={index} className="flex items-start gap-3 rounded-lg border p-3">
                             {product.imageUrl && (
-                              <div className="h-16 w-16 flex-shrink-0 overflow-hidden rounded">
-                                <img
+                              <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded">
+                                <Image
                                   src={product.imageUrl}
-                                  alt=""
-                                  className="h-full w-full object-cover"
+                                  alt={product.name}
+                                  fill
+                                  unoptimized
+                                  className="object-cover"
                                 />
                               </div>
                             )}
