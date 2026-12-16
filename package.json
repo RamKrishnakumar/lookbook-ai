@@ -13,9 +13,13 @@
     "clean": "turbo clean",
     "db:generate": "turbo db:generate --filter=@lookbook-ai/db",
     "db:migrate": "turbo db:migrate --filter=@lookbook-ai/db",
-    "db:push": "turbo db:push --filter=@lookbook-ai/db"
+    "db:push": "turbo db:push --filter=@lookbook-ai/db",
+    "prepare": "husky"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "husky": "^9.1.7",
     "turbo": "^2.3.0",
     "typescript": "^5.7.0"
   },

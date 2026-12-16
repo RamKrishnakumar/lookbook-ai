@@ -1,0 +1,44 @@
+#!/bin/sh
+
+# Check for secrets in staged files
+STAGED=$(git diff --cached --name-only)
+
+for file in $STAGED; do
+  if echo "$file" | grep -qE '\.env\.local$|\.env\.production$|credentials\.json$|\.pem$'; then
+    echo ""
+    echo "ERROR: Attempting to commit secret file: $file"
+    echo "Remove with: git reset HEAD $file"
+    echo ""
+    exit 1
+  fi
+done
+
+# Check .claude/ directory not staged
+if echo "$STAGED" | grep -q "^\.claude/"; then
+  echo ""
+  echo "ERROR: .claude/ directory should not be committed."
+  echo "Remove with: git reset HEAD .claude/"
+  echo ""
+  exit 1
+fi
+
+# Warn if new env vars added without updating .env.example
+if echo "$STAGED" | grep -qE '\.ts$|\.tsx$' && ! echo "$STAGED" | grep -q ".env.example"; then
+  NEW_ENV=$(git diff --cached -- '*.ts' '*.tsx' | grep -E '^\+.*process\.env\.' | grep -oE 'process\.env\.[A-Z_]+' | sort -u)
+  if [ -n "$NEW_ENV" ]; then
+    MISSING=""
+    for var in $NEW_ENV; do
+      VAR_NAME=$(echo "$var" | sed 's/process\.env\.//')
+      if ! grep -q "$VAR_NAME" apps/web/.env.example 2>/dev/null; then
+        MISSING="$MISSING  - $VAR_NAME\n"
+      fi
+    done
+    if [ -n "$MISSING" ]; then
+      echo ""
+      echo "WARNING: New env vars detected but .env.example not updated:"
+      printf "$MISSING"
+      echo "Consider adding them to apps/web/.env.example"
+      echo ""
+    fi
+  fi
+fi
